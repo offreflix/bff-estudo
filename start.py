@@ -7,6 +7,7 @@ ROOT = Path(__file__).parent
 APIS = [
     {"dir": ROOT / "api-usuarios", "port": 8001},
     {"dir": ROOT / "api-produtos",  "port": 8002},
+    {"dir": ROOT / "bff-web",       "port": 8083},
 ]
 
 

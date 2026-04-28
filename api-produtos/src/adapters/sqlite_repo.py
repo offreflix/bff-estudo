@@ -31,6 +31,10 @@ class SQLiteProductRepository(ProductRepository):
                     category TEXT
                 )
             """)
+            existing_cols = {row[1] for row in conn.execute("PRAGMA table_info(products)").fetchall()}
+            if "category" not in existing_cols:
+                conn.execute("ALTER TABLE products ADD COLUMN category TEXT")
+                conn.commit()
             if conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0:
                 conn.executemany(
                     "INSERT INTO products (name, price, stock, category) VALUES (?, ?, ?, ?)",

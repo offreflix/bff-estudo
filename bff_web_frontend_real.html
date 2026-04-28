@@ -1,0 +1,424 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --accent: #1D9E75; --accent-light: #E1F5EE; --accent-muted: #0F6E56;
+    --radius: var(--border-radius-lg); --radiusmd: var(--border-radius-md);
+    font-family: var(--font-sans);
+  }
+  h2.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+  .app { display:flex; min-height:600px; background:var(--color-background-tertiary); }
+  .sidebar { width:196px;flex-shrink:0;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;padding:20px 0; }
+  .logo { padding:0 18px 16px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:10px; }
+  .logo-mark { font-size:17px;font-weight:500;color:var(--color-text-primary); }
+  .logo-sub { font-size:11px;color:var(--color-text-tertiary);margin-top:2px; }
+  .nav-section { font-size:10px;color:var(--color-text-tertiary);padding:12px 18px 3px;letter-spacing:0.8px;text-transform:uppercase; }
+  .nav-item { display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;font-size:13px;color:var(--color-text-secondary);border-left:2px solid transparent;transition:all 0.12s; }
+  .nav-item:hover { color:var(--color-text-primary);background:var(--color-background-secondary); }
+  .nav-item.active { color:var(--accent-muted);border-left-color:var(--accent);background:var(--accent-light);font-weight:500; }
+  .nav-dot { width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0; }
+  .main { flex:1;overflow:auto; }
+  .topbar { background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 22px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10; }
+  .topbar-title { font-size:14px;font-weight:500;color:var(--color-text-primary); }
+  .base-url { font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono); }
+  .content { padding:20px; }
+  .page { display:none; }
+  .page.active { display:block; }
+  .metrics-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px; }
+  .metric-card { background:var(--color-background-secondary);border-radius:var(--radiusmd);padding:14px; }
+  .metric-label { font-size:11px;color:var(--color-text-secondary);margin-bottom:5px; }
+  .metric-value { font-size:22px;font-weight:500;color:var(--color-text-primary); }
+  .section-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:12px; }
+  .section-title { font-size:13px;font-weight:500;color:var(--color-text-primary); }
+  .tag { font-size:11px;padding:2px 8px;border-radius:20px;background:var(--accent-light);color:var(--accent-muted);font-weight:500; }
+  .products-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px; }
+  .product-card { background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--radius);padding:13px;transition:border-color 0.12s; }
+  .product-card:hover { border-color:var(--color-border-secondary); }
+  .product-cat { font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--color-text-tertiary);margin-bottom:5px; }
+  .product-name { font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:7px;line-height:1.3; }
+  .product-price { font-size:15px;font-weight:500;color:var(--accent-muted); }
+  .product-meta { display:flex;justify-content:space-between;align-items:center;margin-top:8px; }
+  .stock-badge { font-size:11px;padding:2px 6px;border-radius:4px; }
+  .stock-ok { background:#EAF3DE;color:#3B6D11; }
+  .stock-low { background:#FAEEDA;color:#854F0B; }
+  .stock-out { background:#FCEBEB;color:#A32D2D; }
+  .search-row { display:flex;gap:8px;margin-bottom:14px; }
+  .search-wrap { display:flex;align-items:center;gap:7px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--radiusmd);padding:0 11px;flex:1;transition:border-color 0.12s; }
+  .search-wrap:focus-within { border-color:var(--accent); }
+  .search-wrap input { border:none;background:transparent;padding:9px 0;font-size:13px;color:var(--color-text-primary);outline:none;flex:1;font-family:var(--font-sans); }
+  .search-wrap input::placeholder { color:var(--color-text-tertiary); }
+  .search-icon { font-size:13px;color:var(--color-text-tertiary); }
+  .catalog-filters { display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap; }
+  .filter-btn { padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;font-size:12px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);transition:all 0.12s; }
+  .filter-btn:hover,.filter-btn.sel { background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary); }
+  .profile-card { background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--radius);overflow:hidden;max-width:440px; }
+  .profile-header { background:var(--color-background-secondary);padding:20px;display:flex;align-items:center;gap:14px;border-bottom:0.5px solid var(--color-border-tertiary); }
+  .profile-avatar { width:50px;height:50px;border-radius:50%;background:var(--accent-light);color:var(--accent-muted);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0; }
+  .profile-name { font-size:16px;font-weight:500;color:var(--color-text-primary); }
+  .profile-id { font-size:12px;color:var(--color-text-tertiary);margin-top:2px; }
+  .profile-body { padding:18px 20px; }
+  .pref-list { display:flex;flex-wrap:wrap;gap:5px;margin-top:7px; }
+  .pref-tag { font-size:12px;padding:3px 9px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary); }
+  .divider { height:0.5px;background:var(--color-border-tertiary);margin:16px 0; }
+  .featured-row { display:flex;flex-direction:column;gap:7px; }
+  .featured-item { display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--color-background-secondary);border-radius:var(--radiusmd);font-size:13px; }
+  .featured-name { color:var(--color-text-primary);font-weight:500; }
+  .featured-price { color:var(--accent-muted);font-weight:500;font-size:14px; }
+  .errors-box { background:var(--color-background-danger);border:0.5px solid var(--color-border-danger);border-radius:var(--radiusmd);padding:11px 13px;font-size:13px;color:var(--color-text-danger);margin-top:10px; }
+  .empty-state { text-align:center;padding:28px 0;color:var(--color-text-tertiary);font-size:13px; }
+  .uid-bar { display:flex;align-items:center;gap:6px;margin-bottom:16px;flex-wrap:wrap; }
+  .uid-label { font-size:13px;color:var(--color-text-secondary); }
+  .uid-btn { padding:4px 11px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;font-size:12px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);transition:all 0.12s; }
+  .uid-btn:hover,.uid-btn.sel { background:var(--accent-light);color:var(--accent-muted);border-color:var(--accent); }
+  .loading { display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-tertiary);padding:20px 0; }
+  .spinner { width:14px;height:14px;border:2px solid var(--color-border-tertiary);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .error-msg { font-size:13px;color:var(--color-text-danger);background:var(--color-background-danger);padding:10px 14px;border-radius:var(--radiusmd);border:0.5px solid var(--color-border-danger); }
+  .endpoint-list { display:flex;flex-direction:column;gap:8px; }
+  .endpoint-item { background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:flex-start;gap:10px; }
+  .method-badge { font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:2px;background:#E6F1FB;color:#185FA5; }
+  .endpoint-path { font-size:12.5px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono); }
+  .endpoint-desc { font-size:12px;color:var(--color-text-secondary);margin-top:2px; }
+  .test-btn { padding:4px 10px;border-radius:var(--radiusmd);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:11px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);transition:all 0.12s;white-space:nowrap; }
+  .test-btn:hover { background:var(--color-background-secondary);color:var(--color-text-primary); }
+  .test-result { margin-top:8px;background:var(--color-background-secondary);border-radius:var(--radiusmd);padding:10px 12px;font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto; }
+</style>
+
+<h2 class="sr-only">BFF Web frontend com chamadas reais à API em localhost:8083</h2>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">BFF Web</div>
+      <div class="logo-sub">localhost:8083</div>
+    </div>
+    <span class="nav-section">páginas</span>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-dot"></span>Dashboard</div>
+    <div class="nav-item" onclick="showPage('catalog',this)"><span class="nav-dot"></span>Catálogo</div>
+    <div class="nav-item" onclick="showPage('profile',this)"><span class="nav-dot"></span>Perfil</div>
+    <span class="nav-section">dev</span>
+    <div class="nav-item" onclick="showPage('api',this)"><span class="nav-dot"></span>Endpoints</div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="page-title">Dashboard</span>
+      <span class="base-url">http://localhost:8083</span>
+    </div>
+
+    <div class="content">
+
+      <div class="page active" id="page-dashboard">
+        <div class="uid-bar">
+          <span class="uid-label">user_id:</span>
+          <button class="uid-btn sel" onclick="loadDashboard(1,this)">1</button>
+          <button class="uid-btn" onclick="loadDashboard(2,this)">2</button>
+          <button class="uid-btn" onclick="loadDashboard(3,this)">3</button>
+          <button class="uid-btn" onclick="loadDashboard(4,this)">4</button>
+          <button class="uid-btn" onclick="loadDashboard(5,this)">5</button>
+        </div>
+        <div id="dash-loading" class="loading"><div class="spinner"></div>buscando /dashboard/1...</div>
+        <div id="dash-error" style="display:none"></div>
+        <div id="dash-content" style="display:none">
+          <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">em destaque</div><div class="metric-value" id="m-featured">—</div></div>
+            <div class="metric-card"><div class="metric-label">preferências</div><div class="metric-value" id="m-prefs">—</div></div>
+            <div class="metric-card"><div class="metric-label">erros</div><div class="metric-value" id="m-errors">—</div></div>
+            <div class="metric-card"><div class="metric-label">usuário</div><div class="metric-value" id="m-user" style="font-size:15px;margin-top:4px">—</div></div>
+          </div>
+          <div class="section-header">
+            <span class="section-title">Produtos em destaque</span>
+            <span class="tag" id="featured-count">0 itens</span>
+          </div>
+          <div class="featured-row" id="featured-list"></div>
+          <div id="errors-section" style="display:none">
+            <div class="divider"></div>
+            <div class="section-title" style="margin-bottom:8px">Erros reportados</div>
+            <div class="errors-box" id="errors-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-catalog">
+        <div class="search-row">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="search-input" placeholder="buscar em /catalog/search?q=..." oninput="handleSearch(this.value)" />
+          </div>
+        </div>
+        <div class="catalog-filters" id="cat-filters"></div>
+        <div id="catalog-loading" class="loading" style="display:none"><div class="spinner"></div>buscando...</div>
+        <div id="catalog-error" style="display:none"></div>
+        <div class="section-header">
+          <span class="section-title">Produtos</span>
+          <span class="tag" id="catalog-count">—</span>
+        </div>
+        <div class="products-grid" id="catalog-grid"><div class="empty-state">Carregue o catálogo...</div></div>
+      </div>
+
+      <div class="page" id="page-profile">
+        <div class="uid-bar">
+          <span class="uid-label">user_id:</span>
+          <button class="uid-btn sel" onclick="loadProfile(1,this)">1</button>
+          <button class="uid-btn" onclick="loadProfile(2,this)">2</button>
+          <button class="uid-btn" onclick="loadProfile(3,this)">3</button>
+          <button class="uid-btn" onclick="loadProfile(4,this)">4</button>
+          <button class="uid-btn" onclick="loadProfile(5,this)">5</button>
+        </div>
+        <div id="profile-loading" class="loading" style="display:none"><div class="spinner"></div>buscando...</div>
+        <div id="profile-error" style="display:none"></div>
+        <div id="profile-content" style="display:none">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar" id="prof-av">—</div>
+              <div>
+                <div class="profile-name" id="prof-name">—</div>
+                <div class="profile-id" id="prof-id">—</div>
+              </div>
+            </div>
+            <div class="profile-body">
+              <div class="section-title">Preferências</div>
+              <div class="pref-list" id="prof-prefs"></div>
+              <div class="divider"></div>
+              <div class="section-title">Avatar</div>
+              <div style="font-size:13px;color:var(--color-text-secondary);word-break:break-all;margin-top:6px" id="prof-avatar-url">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-api">
+        <div class="section-header" style="margin-bottom:14px">
+          <span class="section-title">Endpoints — teste direto</span>
+          <span class="tag">4 rotas</span>
+        </div>
+        <div class="endpoint-list">
+          <div class="endpoint-item" style="flex-direction:column">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <span class="method-badge">GET</span>
+              <div style="flex:1">
+                <div class="endpoint-path">/dashboard/{user_id}</div>
+                <div class="endpoint-desc">Dashboard do usuário</div>
+              </div>
+              <input type="number" id="t-dash-id" value="1" style="width:56px;font-size:12px" />
+              <button class="test-btn" onclick="testEndpoint('dash')">testar</button>
+            </div>
+            <div id="test-result-dash" style="display:none" class="test-result"></div>
+          </div>
+          <div class="endpoint-item" style="flex-direction:column">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <span class="method-badge">GET</span>
+              <div style="flex:1">
+                <div class="endpoint-path">/catalog</div>
+                <div class="endpoint-desc">Lista todos os produtos</div>
+              </div>
+              <button class="test-btn" onclick="testEndpoint('catalog')">testar</button>
+            </div>
+            <div id="test-result-catalog" style="display:none" class="test-result"></div>
+          </div>
+          <div class="endpoint-item" style="flex-direction:column">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <span class="method-badge">GET</span>
+              <div style="flex:1">
+                <div class="endpoint-path">/catalog/search?q={query}</div>
+                <div class="endpoint-desc">Busca por palavra-chave</div>
+              </div>
+              <input type="text" id="t-search-q" value="notebook" style="width:90px;font-size:12px" />
+              <button class="test-btn" onclick="testEndpoint('search')">testar</button>
+            </div>
+            <div id="test-result-search" style="display:none" class="test-result"></div>
+          </div>
+          <div class="endpoint-item" style="flex-direction:column">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <span class="method-badge">GET</span>
+              <div style="flex:1">
+                <div class="endpoint-path">/profile/{user_id}</div>
+                <div class="endpoint-desc">Perfil do usuário</div>
+              </div>
+              <input type="number" id="t-prof-id" value="1" style="width:56px;font-size:12px" />
+              <button class="test-btn" onclick="testEndpoint('profile')">testar</button>
+            </div>
+            <div id="test-result-profile" style="display:none" class="test-result"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE = 'http://localhost:8083';
+
+  async function api(path) {
+    const res = await fetch(BASE + path);
+    if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+    return res.json();
+  }
+
+  function initials(name) {
+    return (name || '?').split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase();
+  }
+
+  function stockClass(s) { return s===0?'stock-out':s<=3?'stock-low':'stock-ok'; }
+  function stockLabel(s) { return s===0?'esgotado':s<=3?`últimas ${s}`:`${s} un.`; }
+
+  function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.style.display='block';
+    el.innerHTML=`<div class="error-msg">${msg}</div>`;
+  }
+
+  function showPage(name, navEl) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('page-'+name).classList.add('active');
+    if(navEl) navEl.classList.add('active');
+    const titles={dashboard:'Dashboard',catalog:'Catálogo',profile:'Perfil',api:'Endpoints'};
+    document.getElementById('page-title').textContent=titles[name];
+    if(name==='catalog' && !document.getElementById('catalog-grid').dataset.loaded) loadCatalog();
+    if(name==='profile' && !document.getElementById('profile-content').dataset.loaded) loadProfile(1, document.querySelector('#page-profile .uid-btn'));
+  }
+
+  async function loadDashboard(id, btn) {
+    document.querySelectorAll('#page-dashboard .uid-btn').forEach(b=>b.classList.remove('sel'));
+    if(btn) btn.classList.add('sel');
+    const loading=document.getElementById('dash-loading');
+    const content=document.getElementById('dash-content');
+    const errEl=document.getElementById('dash-error');
+    loading.style.display='flex';
+    loading.querySelector('span:last-child') && (loading.lastChild.textContent=` buscando /dashboard/${id}...`);
+    loading.innerHTML=`<div class="spinner"></div>buscando /dashboard/${id}...`;
+    content.style.display='none';
+    errEl.style.display='none';
+    try {
+      const d = await api(`/dashboard/${id}`);
+      loading.style.display='none';
+      content.style.display='block';
+      document.getElementById('m-featured').textContent=d.featured_products.length;
+      document.getElementById('m-prefs').textContent=d.user.preferences.length;
+      document.getElementById('m-errors').textContent=d.errors.length;
+      document.getElementById('m-user').textContent=d.user.name.split(' ')[0];
+      document.getElementById('featured-count').textContent=d.featured_products.length+' itens';
+      const list=document.getElementById('featured-list');
+      list.innerHTML=d.featured_products.length===0
+        ? '<div class="empty-state">nenhum produto em destaque</div>'
+        : d.featured_products.map(p=>`<div class="featured-item"><div><div class="featured-name">${p.name}</div><div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">${p.category||'—'}</div></div><div class="featured-price">${p.price_formatted}</div></div>`).join('');
+      const errSec=document.getElementById('errors-section');
+      if(d.errors.length>0){
+        errSec.style.display='block';
+        document.getElementById('errors-box').innerHTML=d.errors.map(e=>`<div>⚠ ${e}</div>`).join('');
+      } else { errSec.style.display='none'; }
+    } catch(e) {
+      loading.style.display='none';
+      showErr('dash-error', `Erro ao buscar /dashboard/${id}: ${e.message}`);
+    }
+  }
+
+  let allProducts=[], activeCategory=null, searchTimer=null;
+
+  async function loadCatalog() {
+    const grid=document.getElementById('catalog-grid');
+    const loader=document.getElementById('catalog-loading');
+    const errEl=document.getElementById('catalog-error');
+    loader.style.display='flex';
+    grid.innerHTML='';
+    errEl.style.display='none';
+    try {
+      allProducts = await api('/catalog');
+      grid.dataset.loaded='1';
+      buildFilters();
+      renderProducts(allProducts);
+    } catch(e) {
+      showErr('catalog-error', `Erro ao buscar /catalog: ${e.message}`);
+    } finally { loader.style.display='none'; }
+  }
+
+  function buildFilters() {
+    const cats=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
+    const bar=document.getElementById('cat-filters');
+    bar.innerHTML=`<button class="filter-btn sel" onclick="setCat(null,this)">todos</button>`
+      + cats.map(c=>`<button class="filter-btn" onclick="setCat('${c}',this)">${c}</button>`).join('');
+  }
+
+  function setCat(cat, btn) {
+    document.querySelectorAll('.catalog-filters .filter-btn').forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    activeCategory=cat;
+    const q=document.getElementById('search-input').value.trim();
+    if(q) doSearch(q); else renderProducts(activeCategory ? allProducts.filter(p=>p.category===activeCategory) : allProducts);
+  }
+
+  function renderProducts(products) {
+    const grid=document.getElementById('catalog-grid');
+    document.getElementById('catalog-count').textContent=products.length+' itens';
+    if(!products.length){ grid.innerHTML='<div class="empty-state" style="grid-column:1/-1">nenhum produto encontrado</div>'; return; }
+    grid.innerHTML=products.map(p=>`<div class="product-card"><div class="product-cat">${p.category||'sem categoria'}</div><div class="product-name">${p.name}</div><div class="product-price">${p.price_formatted}</div><div class="product-meta"><span class="stock-badge ${stockClass(p.stock)}">${stockLabel(p.stock)}</span></div></div>`).join('');
+  }
+
+  async function doSearch(q) {
+    const loader=document.getElementById('catalog-loading');
+    const errEl=document.getElementById('catalog-error');
+    errEl.style.display='none';
+    loader.style.display='flex';
+    loader.innerHTML=`<div class="spinner"></div>buscando /catalog/search?q=${encodeURIComponent(q)}...`;
+    try {
+      let results = await api(`/catalog/search?q=${encodeURIComponent(q)}`);
+      if(activeCategory) results=results.filter(p=>p.category===activeCategory);
+      renderProducts(results);
+    } catch(e) {
+      showErr('catalog-error', `Erro ao buscar: ${e.message}`);
+    } finally { loader.style.display='none'; }
+  }
+
+  function handleSearch(val) {
+    clearTimeout(searchTimer);
+    if(!val.trim()){ renderProducts(activeCategory?allProducts.filter(p=>p.category===activeCategory):allProducts); return; }
+    searchTimer=setTimeout(()=>doSearch(val.trim()), 350);
+  }
+
+  async function loadProfile(id, btn) {
+    document.querySelectorAll('#page-profile .uid-btn').forEach(b=>b.classList.remove('sel'));
+    if(btn) btn.classList.add('sel');
+    const loader=document.getElementById('profile-loading');
+    const content=document.getElementById('profile-content');
+    const errEl=document.getElementById('profile-error');
+    loader.style.display='flex';
+    loader.innerHTML=`<div class="spinner"></div>buscando /profile/${id}...`;
+    content.style.display='none'; content.dataset.loaded='';
+    errEl.style.display='none';
+    try {
+      const u=await api(`/profile/${id}`);
+      loader.style.display='none';
+      content.style.display='block'; content.dataset.loaded='1';
+      document.getElementById('prof-av').textContent=initials(u.name);
+      document.getElementById('prof-name').textContent=u.name;
+      document.getElementById('prof-id').textContent=`ID ${u.id}`;
+      const prefs=document.getElementById('prof-prefs');
+      prefs.innerHTML=u.preferences.length ? u.preferences.map(p=>`<span class="pref-tag">${p}</span>`).join('') : '<span style="font-size:13px;color:var(--color-text-tertiary)">sem preferências</span>';
+      document.getElementById('prof-avatar-url').textContent=u.avatar||'null';
+    } catch(e) {
+      loader.style.display='none';
+      showErr('profile-error', `Erro ao buscar /profile/${id}: ${e.message}`);
+    }
+  }
+
+  async function testEndpoint(key) {
+    const resultEl=document.getElementById('test-result-'+key);
+    resultEl.style.display='block';
+    resultEl.textContent='carregando...';
+    let path;
+    if(key==='dash') path=`/dashboard/${document.getElementById('t-dash-id').value}`;
+    else if(key==='catalog') path='/catalog';
+    else if(key==='search') path=`/catalog/search?q=${encodeURIComponent(document.getElementById('t-search-q').value)}`;
+    else if(key==='profile') path=`/profile/${document.getElementById('t-prof-id').value}`;
+    try {
+      const data=await api(path);
+      resultEl.textContent=JSON.stringify(data,null,2);
+    } catch(e) {
+      resultEl.textContent=`Erro: ${e.message}`;
+    }
+  }
+
+  loadDashboard(1, document.querySelector('#page-dashboard .uid-btn.sel'));
+</script>
