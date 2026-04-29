@@ -1,0 +1,27 @@
+type Query {
+  dashboard(userId: Int!): DashboardType
+  catalog: [ProductType!]!
+  searchCatalog(q: String!): [ProductType!]!
+  profile(userId: Int!): UserType
+}
+
+type UserType {
+  id: Int!
+  name: String!
+  avatar: String
+  preferences: [String!]!
+}
+
+type ProductType {
+  id: Int!
+  name: String!
+  price: Float!
+  stock: Int!
+  category: String
+}
+
+type DashboardType {
+  user: UserType!
+  featuredProducts: [ProductType!]!
+  errors: [String!]!
+}

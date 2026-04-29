@@ -1,0 +1,27 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/copilot.data.migration.*
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Apollo generated sources (inside app/build)
+**/build/generated/
+
+# KSP generated sources
+**/build/kspCaches/
+
+# Android signing
+*.jks
+*.keystore
+google-services.json

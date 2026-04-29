@@ -1,75 +1,58 @@
+# Python
 venv/
 __pycache__/
 *.pyc
+*.pyo
 *.db
+*.sqlite3
 
-# pnpm
+# Node / Next.js
+node_modules/
 .pnpm-store/
 pnpm-lock.yaml
-
-# build output
 dist/
-# generated types
 .astro/
-
-# dependencies
-node_modules/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-
-# environment variables
-.env
-.env.production
-
-# macOS-specific files
-.DS_Store
-
-# jetbrains setting folder
-.idea/
-
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+/.next/
+/out/
+/coverage
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+*.tsbuildinfo
+next-env.d.ts
+.vercel
 
-# testing
-/coverage
+# Android build outputs
+mobile/app/build/
+mobile/build/
+mobile/.gradle/
+mobile/local.properties
+*.apk
+*.aab
+*.iml
 
-# next.js
-/.next/
-/out/
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.jks
+*.keystore
+google-services.json
 
-# production
-/build
+# Editors
+.idea/
+.vscode/
 
-# misc
+# OS
 .DS_Store
 *.pem
 
-# debug
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+pnpm-debug.log*

@@ -1,0 +1,19 @@
+query GetCatalog {
+  catalog {
+    id
+    name
+    price
+    stock
+    category
+  }
+}
+
+query SearchCatalog($q: String!) {
+  searchCatalog(q: $q) {
+    id
+    name
+    price
+    stock
+    category
+  }
+}

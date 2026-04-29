@@ -1,0 +1,18 @@
+query GetDashboard($userId: Int!) {
+  dashboard(userId: $userId) {
+    user {
+      id
+      name
+      avatar
+      preferences
+    }
+    featuredProducts {
+      id
+      name
+      price
+      stock
+      category
+    }
+    errors
+  }
+}
